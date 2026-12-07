@@ -1,5 +1,7 @@
 import express from "express";
 import upload from "../middleware/upload.js";
+import authMiddleware from "../middleware/authMiddleware.js";
+import roleMiddleware from "../middleware/roleMiddleware.js";
 import {
   getComplaints,
   getComplaintById,
@@ -11,12 +13,12 @@ import {
 
 const router = express.Router();
 
-// Complaint REST routes (supports optional image upload on create/update + dedicated attachment route)
+// Complaint REST routes with role-based access control
 router.get("/", getComplaints);
-router.post("/", upload.single("image"), addComplaint);
+router.post("/", authMiddleware, roleMiddleware("User", "Admin"), upload.single("image"), addComplaint);
 router.get("/:id", getComplaintById);
-router.put("/:id", upload.single("image"), updateComplaint);
-router.post("/:id/attachment", upload.single("image"), uploadComplaintAttachment);
-router.delete("/:id", deleteComplaint);
+router.put("/:id", authMiddleware, roleMiddleware("Worker", "Admin"), upload.single("image"), updateComplaint);
+router.post("/:id/attachment", authMiddleware, roleMiddleware("User", "Admin"), upload.single("image"), uploadComplaintAttachment);
+router.delete("/:id", authMiddleware, roleMiddleware("Admin"), deleteComplaint);
 
 export default router;

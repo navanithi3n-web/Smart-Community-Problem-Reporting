@@ -4,9 +4,13 @@ import {
   updateComplaint,
   deleteComplaint,
 } from "../service/ComplaintApi.js";
+import { useAuth } from "../context/AuthContext.jsx";
 
 // All Complaints table page with Edit, Delete, and attachment display
 function AllComplaints() {
+  const { user } = useAuth();
+  const canEdit = user?.role === "Worker" || user?.role === "Admin";
+  const canDelete = user?.role === "Admin";
   const [complaints, setComplaints] = useState([]);
   const [editId, setEditId] = useState(null);
   const [complaint, setComplaint] = useState("");
@@ -199,16 +203,21 @@ function AllComplaints() {
                   )}
                 </td>
                 <td>
-                  <button type="button" onClick={() => startEdit(item)}>
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(item._id)}
-                    style={{ marginLeft: "6px" }}
-                  >
-                    Delete
-                  </button>
+                  {canEdit && (
+                    <button type="button" onClick={() => startEdit(item)}>
+                      Edit
+                    </button>
+                  )}
+                  {canDelete && (
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(item._id)}
+                      style={{ marginLeft: "6px" }}
+                    >
+                      Delete
+                    </button>
+                  )}
+                  {!canEdit && !canDelete && "-"}
                 </td>
               </tr>
             ))

@@ -138,6 +138,44 @@ body {
   margin-bottom: 4px;
 }
 
+.navbar-auth {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.navbar-user {
+  font-size: 14px;
+  color: #ecf0f1;
+}
+
+.logout-btn {
+  background: #e74c3c;
+  color: #ffffff;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.sidebar-logout-btn {
+  background: #e74c3c;
+  color: #ffffff;
+  border: none;
+  padding: 8px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.auth-card {
+  max-width: 380px;
+  border: 1px solid #cccccc;
+  padding: 20px;
+  border-radius: 4px;
+  background-color: #fafafa;
+}
+
 /* Responsive collapse/stack on small screens */
 @media (max-width: 768px) {
   .navbar-links {

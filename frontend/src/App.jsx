@@ -1,24 +1,72 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import Layout from "./components/Layout.jsx";
 import Home from "./pages/Home.jsx";
 import AddComplaint from "./pages/AddComplaint.jsx";
 import AllComplaints from "./pages/AllComplaints.jsx";
 import Users from "./pages/Users.jsx";
+import Login from "./pages/Login.jsx";
+import Register from "./pages/Register.jsx";
+import AskAI from "./pages/AskAI.jsx";
+import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
+
+function ProtectedRoute({ children, allowedRoles }) {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <p>Loading...</p>;
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return <p className="error-text">Access denied for role: {user.role}</p>;
+  }
+
+  return children;
+}
 
 function App() {
   return (
     <ErrorBoundary>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Layout />}>
-            <Route index element={<Home />} />
-            <Route path="add-complaint" element={<AddComplaint />} />
-            <Route path="complaints" element={<AllComplaints />} />
-            <Route path="users" element={<Users />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Layout />}>
+              <Route index element={<Home />} />
+              <Route
+                path="add-complaint"
+                element={
+                  <ProtectedRoute allowedRoles={["User", "Admin"]}>
+                    <AddComplaint />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="complaints" element={<AllComplaints />} />
+              <Route
+                path="users"
+                element={
+                  <ProtectedRoute allowedRoles={["Admin"]}>
+                    <Users />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="ai"
+                element={
+                  <ProtectedRoute>
+                    <AskAI />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="login" element={<Login />} />
+              <Route path="register" element={<Register />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
     </ErrorBoundary>
   );
 }

@@ -1,11 +1,23 @@
 import { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext.jsx";
 
 // Consistent layout with Navbar, responsive Sidebar, and page Outlet
 function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
   const closeSidebar = () => setSidebarOpen(false);
+
+  const handleLogout = async () => {
+    await logout();
+    closeSidebar();
+    navigate("/login");
+  };
+
+  const canAddComplaint = !user || user.role === "User" || user.role === "Admin";
+  const isAdmin = user?.role === "Admin";
 
   return (
     <div>
@@ -17,9 +29,26 @@ function Layout() {
           <NavLink to="/" end>
             Home
           </NavLink>
-          <NavLink to="/add-complaint">Add Complaint</NavLink>
+          {canAddComplaint && <NavLink to="/add-complaint">Add Complaint</NavLink>}
           <NavLink to="/complaints">All Complaints</NavLink>
-          <NavLink to="/users">Users</NavLink>
+          {isAdmin && <NavLink to="/users">Users</NavLink>}
+          <NavLink to="/ai">AI Assistance</NavLink>
+
+          {!user ? (
+            <>
+              <NavLink to="/login">Login</NavLink>
+              <NavLink to="/register">Register</NavLink>
+            </>
+          ) : (
+            <div className="navbar-auth">
+              <span className="navbar-user">
+                Hi, {user.name} ({user.role})
+              </span>
+              <button type="button" className="logout-btn" onClick={handleLogout}>
+                Logout
+              </button>
+            </div>
+          )}
         </nav>
 
         <button
@@ -38,15 +67,41 @@ function Layout() {
             <NavLink to="/" end onClick={closeSidebar}>
               Home / Dashboard
             </NavLink>
-            <NavLink to="/add-complaint" onClick={closeSidebar}>
-              Add Complaint
-            </NavLink>
+            {canAddComplaint && (
+              <NavLink to="/add-complaint" onClick={closeSidebar}>
+                Add Complaint
+              </NavLink>
+            )}
             <NavLink to="/complaints" onClick={closeSidebar}>
               All Complaints
             </NavLink>
-            <NavLink to="/users" onClick={closeSidebar}>
-              Users
+            {isAdmin && (
+              <NavLink to="/users" onClick={closeSidebar}>
+                Users
+              </NavLink>
+            )}
+            <NavLink to="/ai" onClick={closeSidebar}>
+              AI Assistance
             </NavLink>
+
+            {!user ? (
+              <>
+                <NavLink to="/login" onClick={closeSidebar}>
+                  Login
+                </NavLink>
+                <NavLink to="/register" onClick={closeSidebar}>
+                  Register
+                </NavLink>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="sidebar-logout-btn"
+                onClick={handleLogout}
+              >
+                Logout ({user.name})
+              </button>
+            )}
           </nav>
         </aside>
 

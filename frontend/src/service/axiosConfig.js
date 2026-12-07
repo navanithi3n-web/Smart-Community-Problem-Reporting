@@ -9,6 +9,7 @@ const ALLOWED_DOMAINS = [
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://127.0.0.1:5000",
+  withCredentials: true,
 });
 
 // Request interceptor: allow only whitelisted domains
