@@ -5,6 +5,7 @@ import {
   deleteComplaint,
 } from "../service/ComplaintApi.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import socket from "../service/socket.js";
 
 // All Complaints table page with Edit, Delete, and attachment display
 function AllComplaints() {
@@ -31,6 +32,30 @@ function AllComplaints() {
 
   useEffect(() => {
     fetchComplaints();
+
+    const handleCreated = (newItem) => {
+      setComplaints((prev) => [newItem, ...prev.filter((c) => c._id !== newItem._id)]);
+    };
+
+    const handleUpdated = (updatedItem) => {
+      setComplaints((prev) =>
+        prev.map((c) => (c._id === updatedItem._id ? updatedItem : c))
+      );
+    };
+
+    const handleDeleted = ({ id }) => {
+      setComplaints((prev) => prev.filter((c) => c._id !== id));
+    };
+
+    socket.on("complaint:created", handleCreated);
+    socket.on("complaint:updated", handleUpdated);
+    socket.on("complaint:deleted", handleDeleted);
+
+    return () => {
+      socket.off("complaint:created", handleCreated);
+      socket.off("complaint:updated", handleUpdated);
+      socket.off("complaint:deleted", handleDeleted);
+    };
   }, []);
 
   const startEdit = (item) => {

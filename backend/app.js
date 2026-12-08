@@ -6,6 +6,7 @@ import userRouter from "./route/userRouter.js";
 import complaintRouter from "./route/complaintRouter.js";
 import aiRouter from "./route/aiRouter.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
+import logger from "./utils/logger.js";
 
 const app = express();
 
@@ -24,6 +25,12 @@ app.use(
 // Parse JSON request bodies and cookies
 app.use(express.json());
 app.use(cookieParser());
+
+// Log incoming HTTP requests with Winston
+app.use((req, res, next) => {
+  logger.info(`${req.method} ${req.originalUrl}`);
+  next();
+});
 
 // API routes
 app.use("/api/users", userRouter);

@@ -5,6 +5,7 @@ import {
   logoutUser,
   registerUser,
 } from "../service/UserApi.js";
+import socket from "../service/socket.js";
 
 const AuthContext = createContext(null);
 
@@ -26,6 +27,18 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     loadProfile();
   }, []);
+
+  // Connect Socket.IO when authenticated, disconnect when logged out
+  useEffect(() => {
+    if (user) {
+      socket.connect();
+    } else {
+      socket.disconnect();
+    }
+    return () => {
+      socket.disconnect();
+    };
+  }, [user]);
 
   const login = async (credentials) => {
     const res = await loginUser(credentials);

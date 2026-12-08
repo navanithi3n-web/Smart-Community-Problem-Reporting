@@ -1,3 +1,5 @@
+import logger from "../utils/logger.js";
+
 // 404 handler for unknown routes
 export const notFound = (req, res, next) => {
   const error = new Error(`Route not found - ${req.originalUrl}`);
@@ -36,6 +38,8 @@ export const errorHandler = (err, req, res, next) => {
     const field = Object.keys(err.keyValue || {})[0] || "Field";
     message = `${field} already exists`;
   }
+
+  logger.error(`${statusCode} - ${message} (${req.method} ${req.originalUrl})`);
 
   res.status(statusCode).json({
     success: false,

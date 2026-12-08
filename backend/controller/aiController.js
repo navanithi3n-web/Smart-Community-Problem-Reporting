@@ -1,5 +1,6 @@
 import ai from "../config/gemini.js";
 import sanitizeOutput from "../utils/sanitizeOutput.js";
+import logger from "../utils/logger.js";
 
 export const askGemini = async (req, res) => {
   try {
@@ -22,7 +23,7 @@ export const askGemini = async (req, res) => {
       answer,
     });
   } catch (error) {
-    console.error("Gemini API error:", error);
+    logger.error(`Gemini API error: ${error.message}`);
     return res.status(500).json({
       success: false,
       message: "Unable to generate response",

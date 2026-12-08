@@ -1,5 +1,7 @@
 import Complaint from "../model/Complaint.js";
 import { uploadToCloudinary } from "../config/cloudinary.js";
+import { getIO } from "../config/socket.js";
+import logger from "../utils/logger.js";
 
 // Get all complaints
 export const getComplaints = async (req, res, next) => {
@@ -56,6 +58,9 @@ export const addComplaint = async (req, res, next) => {
       attachmentUrl,
     });
 
+    logger.info(`Complaint created: ${newComplaint._id} by ${req.user?.email || "unknown"}`);
+    getIO()?.emit("complaint:created", newComplaint);
+
     res.status(201).json({
       success: true,
       message: "Complaint added successfully",
@@ -102,6 +107,9 @@ export const updateComplaint = async (req, res, next) => {
 
     const updatedComplaint = await existing.save();
 
+    logger.info(`Complaint updated: ${updatedComplaint._id} (${updatedComplaint.status})`);
+    getIO()?.emit("complaint:updated", updatedComplaint);
+
     res.status(200).json({
       success: true,
       message: "Complaint updated successfully",
@@ -132,6 +140,9 @@ export const uploadComplaintAttachment = async (req, res, next) => {
     existing.attachmentUrl = uploadResult.secure_url;
     const updatedComplaint = await existing.save();
 
+    logger.info(`Complaint updated: ${updatedComplaint._id} (${updatedComplaint.status})`);
+    getIO()?.emit("complaint:updated", updatedComplaint);
+
     res.status(200).json({
       success: true,
       message: "Attachment uploaded successfully",
@@ -152,6 +163,9 @@ export const deleteComplaint = async (req, res, next) => {
       error.statusCode = 404;
       return next(error);
     }
+
+    logger.info(`Complaint deleted: ${req.params.id}`);
+    getIO()?.emit("complaint:deleted", { id: req.params.id });
 
     res.status(200).json({ success: true, message: "Complaint deleted successfully" });
   } catch (error) {
