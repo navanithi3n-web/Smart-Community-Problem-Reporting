@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import Layout from "./components/Layout.jsx";
+import LandingPage from "./pages/LandingPage.jsx";
 import Home from "./pages/Home.jsx";
 import AddComplaint from "./pages/AddComplaint.jsx";
 import AllComplaints from "./pages/AllComplaints.jsx";
@@ -14,7 +15,7 @@ function ProtectedRoute({ children, allowedRoles }) {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <p>Loading...</p>;
+    return <div className="page-loading">Loading...</div>;
   }
 
   if (!user) {
@@ -28,14 +29,40 @@ function ProtectedRoute({ children, allowedRoles }) {
   return children;
 }
 
+function RootEntry() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <div className="page-loading">Loading...</div>;
+  }
+
+  if (!user) {
+    return <LandingPage />;
+  }
+
+  return <Layout />;
+}
+
 function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Layout />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/landing" element={<LandingPage />} />
+
+            <Route path="/" element={<RootEntry />}>
               <Route index element={<Home />} />
+              <Route
+                path="dashboard"
+                element={
+                  <ProtectedRoute>
+                    <Home />
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path="add-complaint"
                 element={
@@ -61,8 +88,6 @@ function App() {
                   </ProtectedRoute>
                 }
               />
-              <Route path="login" element={<Login />} />
-              <Route path="register" element={<Register />} />
             </Route>
           </Routes>
         </BrowserRouter>

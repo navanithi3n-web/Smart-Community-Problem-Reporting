@@ -67,3 +67,17 @@
 2026-12-08 08:51:38 [info]: Socket connected: navanithi N (User) [1oiEhbbcFLYPQgCzAAAB]
 2026-12-08 08:51:41 [info]: Socket disconnected: navanithi N (User) (client namespace disconnect)
 2026-12-08 08:51:41 [info]: Socket connected: navanithi N (User) [PJ9fwvjG8uLl_ThAAAAC]
+2026-12-08 23:03:55 [info]: Server running on http://localhost:5000
+2026-12-08 23:05:12 [info]: GET /api/users/profile
+2026-12-08 23:05:12 [info]: GET /api/users/profile
+2026-12-08 23:05:13 [info]: GET /api/complaints
+2026-12-08 23:05:13 [info]: GET /api/users
+2026-12-08 23:05:13 [info]: GET /api/users
+2026-12-08 23:05:13 [info]: Socket connected: navanithi N (User) [p_1Njsv9huOGubkCAAAA]
+2026-12-08 23:05:13 [info]: Socket disconnected: navanithi N (User) (transport close)
+2026-12-08 23:05:13 [info]: Socket connected: navanithi N (User) [A8vaQbsoVyl0r03SAAAB]
+2026-12-08 23:05:13 [info]: GET /api/complaints
+2026-12-08 23:05:16 [info]: POST /api/users/logout
+2026-12-08 23:05:16 [info]: Socket disconnected: navanithi N (User) (client namespace disconnect)
+2026-12-08 23:16:38 [info]: GET /api/users/profile
+2026-12-08 23:16:38 [info]: GET /api/users/profile
