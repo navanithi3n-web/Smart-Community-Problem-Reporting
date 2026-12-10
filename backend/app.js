@@ -16,11 +16,19 @@ app.use(helmet());
 // Allow only the frontend origin with credentials for HttpOnly cookies
 app.use(
   cors({
-    origin: ["http://127.0.0.1:5173", "http://localhost:5173"],
+    origin: process.env.CLIENT_URL,
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE"],
   })
 );
+app.get("/health",(req,res)=>{
+    res.status(200).json(
+        {
+            success:true,
+            message:"Backend is running"
+        }
+    )
+})
 
 // Parse JSON request bodies and cookies
 app.use(express.json());
