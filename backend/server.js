@@ -5,7 +5,7 @@ import app from "./app.js";
 import { initSocket } from "./config/socket.js";
 import logger from "./utils/logger.js";
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT ;
 
 // Connect to MongoDB and start HTTP + Socket.IO server
 const startServer = async () => {

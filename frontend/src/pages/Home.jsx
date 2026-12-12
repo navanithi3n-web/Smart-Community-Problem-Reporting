@@ -2,9 +2,12 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getComplaints } from "../service/ComplaintApi.js";
 import { getUsers } from "../service/UserApi.js";
+import { useAuth } from "../context/AuthContext.jsx";
 
 // Home / Dashboard page showing simple counts
 function Home() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "Admin";
   const [complaints, setComplaints] = useState([]);
   const [usersCount, setUsersCount] = useState(0);
   const [error, setError] = useState("");
@@ -12,18 +15,19 @@ function Home() {
   useEffect(() => {
     const loadSummary = async () => {
       try {
-        const [complaintList, userList] = await Promise.all([
-          getComplaints(),
-          getUsers(),
-        ]);
+        const complaintList = await getComplaints();
         setComplaints(complaintList);
-        setUsersCount(userList.length);
+
+        if (isAdmin) {
+          const userList = await getUsers();
+          setUsersCount(userList.length);
+        }
       } catch (err) {
         setError(err.message);
       }
     };
     loadSummary();
-  }, []);
+  }, [isAdmin]);
 
   const pendingCount = complaints.filter((c) => c.status === "Pending").length;
   const inProgressCount = complaints.filter((c) => c.status === "In Progress").length;
@@ -53,16 +57,26 @@ function Home() {
           <strong>Resolved</strong>
           <div>{resolvedCount}</div>
         </div>
-        <div className="stat-box">
-          <strong>Total Users</strong>
-          <div>{usersCount}</div>
-        </div>
+        {isAdmin && (
+          <div className="stat-box">
+            <strong>Total Users</strong>
+            <div>{usersCount}</div>
+          </div>
+        )}
       </div>
 
       <div>
-        <Link to="/add-complaint">Add New Complaint</Link> |{" "}
-        <Link to="/complaints">View All Complaints</Link> |{" "}
-        <Link to="/users">Manage Users</Link>
+        {(user?.role === "User" || isAdmin) && (
+          <>
+            <Link to="/add-complaint">Add New Complaint</Link> |{" "}
+          </>
+        )}
+        <Link to="/complaints">View All Complaints</Link>
+        {isAdmin && (
+          <>
+            {" "}| <Link to="/users">Manage Users</Link>
+          </>
+        )}
       </div>
     </div>
   );
